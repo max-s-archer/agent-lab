@@ -47,6 +47,11 @@ Pytest reported 31 passed, and Ruff reported all checks passed.
 The added tests simulate `quit`, end of input, Ctrl+C, and one failed turn.
 They do not open a network connection.
 
+On 2026-11-11, the step-limit slice was checked with the same commands.
+Pytest reported 32 passed, and Ruff reported all checks passed.
+The added test reaches two model calls and expects a step-limit error.
+It does not open a network connection.
+
 ### Real API smoke test
 
 On 2026-10-15, one authorized Model Studio call was run:

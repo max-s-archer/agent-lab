@@ -43,6 +43,7 @@ The interaction is synchronous. The model provider is Alibaba Cloud Model Studio
 - A tool result is returned to the model, which must then provide the final text.
 - The Runtime allows at most two model calls and one tool call.
 - Unknown tools, invalid arguments, model failures, and step limits stop with distinguishable messages.
+- Reaching two model calls raises a step-limit error, not a response-format error.
 - A finished run uses one status: `completed`, `error`, or `cancelled`.
 - One-shot success is `completed`. One-shot failure is `error`. Ctrl+C is `cancelled`.
 - Interactive `exit`, `quit`, end of input, and Ctrl+C finish the run as `cancelled`.

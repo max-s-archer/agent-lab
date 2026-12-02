@@ -5,7 +5,7 @@ import json
 from collections.abc import Mapping
 from decimal import Decimal, InvalidOperation
 
-from agent_lab.model import ResponseFormatError, extract_decision
+from agent_lab.model import extract_decision
 
 CALCULATE_TOOL = {
     "type": "function",
@@ -65,6 +65,10 @@ OPERATIONS = {
 
 class ToolError(Exception):
     """Raised when a model requests a tool that cannot be executed."""
+
+
+class StepLimitError(Exception):
+    """Raised when the runtime refuses another model call."""
 
 
 def calculate(arguments: Mapping[str, object]) -> str:
@@ -130,7 +134,7 @@ def run_turn(settings, history: list[dict], user_input: str, model, trace=None) 
         messages.append({"role": "tool", "tool_call_id": tool_request["id"], "content": result})
         if trace is not None:
             trace.append({"direction": "local-tool", "name": tool_request["name"], "result": result})
-    raise ResponseFormatError("Model call limit reached.")
+    raise StepLimitError("Model call limit reached.")
 
 
 def run_agent(settings, user_input: str, model, trace=None) -> str:

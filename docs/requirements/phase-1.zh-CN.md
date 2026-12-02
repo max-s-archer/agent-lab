@@ -43,6 +43,7 @@ CLI 输入
 - 工具结果返回模型后，模型必须给出最终文本。
 - Runtime 最多允许两次模型调用和一次工具调用。
 - 未知工具、非法参数、模型失败和步数上限会以可区分的消息停止。
+- 达到两次模型调用时产生步数上限错误，而不是回复格式错误。
 - 一次运行结束时只使用一种状态：`completed`、`error` 或 `cancelled`。
 - 单次成功是 `completed`，单次失败是 `error`，Ctrl+C 是 `cancelled`。
 - 交互中的 `exit`、`quit`、输入结束和 Ctrl+C 都以 `cancelled` 结束运行。

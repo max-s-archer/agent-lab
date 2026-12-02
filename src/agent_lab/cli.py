@@ -6,7 +6,13 @@ from pathlib import Path
 
 from agent_lab.config import ConfigurationError, load_settings
 from agent_lab.model import ResponseFormatError, TransportError, send_request
-from agent_lab.runtime import MAX_HISTORY_MESSAGES, ToolError, complete_once, run_turn
+from agent_lab.runtime import (
+    MAX_HISTORY_MESSAGES,
+    StepLimitError,
+    ToolError,
+    complete_once,
+    run_turn,
+)
 from agent_lab.trace import JsonlTrace
 
 EXIT_COMMANDS = {"exit", "quit"}
@@ -58,7 +64,7 @@ def run_interactive(settings, model, input_func, output, error_output, trace) ->
             continue
         try:
             answer, messages = run_turn(settings, messages, prompt, model, trace)
-        except (TransportError, ResponseFormatError, ToolError) as error:
+        except (TransportError, ResponseFormatError, ToolError, StepLimitError) as error:
             trace.append({"event": "turn_failed", "message": str(error)})
             print(error, file=error_output)
             continue
@@ -98,7 +104,13 @@ def main(
             raise ConfigurationError("Provide a prompt or use --interactive.")
         print(run_turn(settings, [], args.prompt, active_model, active_trace)[0], file=output)
         active_trace.append({"event": "run_finished", "status": "completed"})
-    except (ConfigurationError, TransportError, ResponseFormatError, ToolError) as error:
+    except (
+        ConfigurationError,
+        TransportError,
+        ResponseFormatError,
+        ToolError,
+        StepLimitError,
+    ) as error:
         if "active_trace" in locals():
             active_trace.append({"event": "run_finished", "status": "error", "message": str(error)})
         print(error, file=error_output)

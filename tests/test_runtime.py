@@ -1,11 +1,11 @@
 import pytest
 
 from agent_lab.config import load_settings
-from agent_lab.model import ResponseFormatError
 from agent_lab.runtime import (
     CALCULATE_TOOL,
     LIST_FILES_TOOL,
     READ_FILE_TOOL,
+    StepLimitError,
     ToolError,
     calculate,
     complete_once,
@@ -110,8 +110,11 @@ def test_trace_preserves_each_request_snapshot():
     assert len(trace[0]["body"]["messages"]) == 1
     assert len(trace[3]["body"]["messages"]) == 3
     assert trace[2] == {"direction": "local-tool", "name": "calculate", "result": "5"}
+
+
+def test_model_call_limit_is_not_a_response_format_error():
     def model(_settings, _messages, _trace=None):
         return tool_response("calculate", {"operation": "add", "left": 1, "right": 1})
 
-    with pytest.raises(ResponseFormatError, match="Model call limit reached\\."):
+    with pytest.raises(StepLimitError, match="Model call limit reached\\."):
         run_agent(load_settings(api_key="test-key"), "Loop", model)
